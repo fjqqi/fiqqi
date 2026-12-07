@@ -10,22 +10,12 @@ import { ArrowDownRightIcon } from "@/app/components/Icons";
 import Button from "@/app/components/ui/Button";
 import { useLanguage } from "@/app/context/LanguageContext";
 import profile from "@/app/data/profile.json";
+import { EASE_OUT_EXPO, PAGE_VARIANTS, SECTION_ITEM_VARIANTS } from "@/app/lib/motion";
 
 const CONTACT_STATS: MetaStatItem[] = [
     { label: "STATUS", value: "Open To New Project" },
     { label: "RESPONSE", value: "< 10 Hours" },
 ];
-
-const pageVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.14,
-            delayChildren: 0.05,
-        },
-    },
-};
 
 const maskItemVariants: Variants = {
     hidden: {
@@ -37,22 +27,7 @@ const maskItemVariants: Variants = {
         opacity: 1,
         transition: {
             duration: 1.15,
-            ease: [0.16, 1, 0.3, 1],
-        },
-    },
-};
-
-const sectionItemVariants: Variants = {
-    hidden: {
-        opacity: 0,
-        y: 32,
-    },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.85,
-            ease: [0.16, 1, 0.3, 1],
+            ease: EASE_OUT_EXPO,
         },
     },
 };
@@ -108,7 +83,7 @@ export default function ContactPage() {
                 className="w-full min-h-screen bg-white dark:bg-black text-gray-800 dark:text-white transition-colors duration-200 overflow-x-clip"
             >
                 <motion.div
-                    variants={pageVariants}
+                    variants={PAGE_VARIANTS}
                     initial="hidden"
                     animate="visible"
                     className="w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-16 pt-24 sm:pt-28 md:pt-40 pb-8 md:pb-12 flex flex-col"
@@ -128,7 +103,7 @@ export default function ContactPage() {
                     </div>
 
                     {/* Dynamic Hero Header (consistent in sizing & animation with About) */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <PageHeroHeader
                             titlePrefix="Get In"
                             titleHighlight="Touch"
@@ -139,7 +114,7 @@ export default function ContactPage() {
 
                     {/* Form + Direct Channels Content Grid (matching About's 12-col grid & sizing) */}
                     <motion.div
-                        variants={sectionItemVariants}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="grid grid-cols-1 md:grid-cols-12 mt-6 sm:mt-10 md:mt-16 gap-6 sm:gap-8 md:gap-12 items-start pb-8 sm:pb-12 md:pb-16"
                     >
                         {/* Left Column: Form Card */}

@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowUpRightIcon } from "@/app/components/Icons";
 import SpotifyCard from "./SpotifyCard";
-import PhysicsStickers from "./PhysicsStickers";
+
+const PhysicsStickers = dynamic(() => import("./PhysicsStickers"), {
+    ssr: false,
+});
 
 export default function GreenCard() {
     return (

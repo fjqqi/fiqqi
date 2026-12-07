@@ -329,6 +329,7 @@ export default function PhysicsStickers({
             Composite.clear(engine.world, false);
             Engine.clear(engine);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [shouldStart]);
 
     const handleClick = (e: React.MouseEvent) => {

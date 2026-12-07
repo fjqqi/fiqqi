@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import SecTitle from "@/app/components/ui/SecTitle";
@@ -10,34 +10,9 @@ import { PROJECTS } from "@/app/components/Section/Projects/projectsData";
 import WorkProjectCard from "./components/WorkProjectCard";
 import Button from "@/app/components/ui/Button";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { PAGE_VARIANTS, SECTION_ITEM_VARIANTS } from "@/app/lib/motion";
 
 const CATEGORIES = ["ALL", "WEBSITE", "DESIGN", "UI", "MOBILE"] as const;
-
-const pageVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.14,
-            delayChildren: 0.05,
-        },
-    },
-};
-
-const sectionItemVariants: Variants = {
-    hidden: {
-        opacity: 0,
-        y: 32,
-    },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.85,
-            ease: [0.16, 1, 0.3, 1],
-        },
-    },
-};
 
 export default function WorkPage() {
     const { language } = useLanguage();
@@ -71,13 +46,13 @@ export default function WorkPage() {
                 className="w-full min-h-screen bg-white dark:bg-black text-gray-800 dark:text-white transition-colors duration-200 overflow-x-clip"
             >
                 <motion.div
-                    variants={pageVariants}
+                    variants={PAGE_VARIANTS}
                     initial="hidden"
                     animate="visible"
                     className="w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-16 pt-24 sm:pt-28 md:pt-40 pb-16 md:pb-24 flex flex-col"
                 >
                     {/* Section 01: Header */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <SecTitle
                             number="01"
                             title="Projects"
@@ -89,7 +64,7 @@ export default function WorkPage() {
                     </motion.div>
 
                     {/* Dynamic Hero Header consistent with About and Contact */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <PageHeroHeader
                             titlePrefix="Selected"
                             titleHighlight="Work"
@@ -100,7 +75,7 @@ export default function WorkPage() {
 
                     {/* Filter Category Pills */}
                     <motion.div
-                        variants={sectionItemVariants}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-6 sm:mt-8 md:mt-10 mb-8 sm:mb-12"
                     >
                         {CATEGORIES.map((cat) => (
@@ -120,7 +95,7 @@ export default function WorkPage() {
                     {/* 2-Column Projects Grid matching mockup */}
                     <motion.div
                         layout
-                        variants={sectionItemVariants}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 md:gap-14 items-start"
                     >
                         <AnimatePresence mode="popLayout">

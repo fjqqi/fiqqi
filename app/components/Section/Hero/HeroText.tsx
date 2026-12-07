@@ -4,7 +4,6 @@ import { useState } from "react"
 import Image from "next/image"
 import Guwe from "@/public/guwe.webp"
 import InteractiveAsterisk from "@/app/components/ui/InteractiveAsterisk"
-import { useLanguage } from "@/app/context/LanguageContext"
 
 import { motion, type Variants } from "framer-motion"
 
@@ -50,7 +49,13 @@ const subtextVariants: Variants = {
 
 export default function HeroText() {
     const [h1Done, setH1Done] = useState(false);
-    const { language } = useLanguage();
+
+    const bioCopy = (
+        <>
+            Hi, I&apos;m <span className="text-primary dark:text-lime-600">Fiqqi</span> 🧑‍💻 i love making things for screens.
+            sometimes with pixels, sometimes with code
+        </>
+    );
 
     return (
         <div>
@@ -105,10 +110,7 @@ export default function HeroText() {
                         animate={h1Done ? "visible" : "hidden"}
                         className="text-[15px] sm:text-base leading-snug text-gray-800/80 dark:text-white/80 max-w-70"
                     >
-                        <>
-                            Hi, I'm <span className="text-primary dark:text-lime-600">Fiqqi</span> 🧑‍💻 i love making things for screens.
-                            sometimes with pixels, sometimes with code
-                        </>
+                        {bioCopy}
                     </motion.h4>
                 </div>
             </motion.div>
@@ -159,10 +161,7 @@ export default function HeroText() {
                         className="text-2xl  text-gray-800/60 dark:text-white/80 tracking-tighter"
                     >
 
-                        <>
-                            Hi, I'm <span className="text-primary dark:text-lime-600">Fiqqi</span> 🧑‍💻 i love making things for screens.
-                            sometimes with pixels, sometimes with code
-                        </>
+                        {bioCopy}
 
                     </motion.h4>
                 </div>

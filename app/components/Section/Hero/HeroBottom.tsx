@@ -32,9 +32,9 @@ export default function HeroBottom() {
                     }}
                     className="bottomHero text-gray-800/50 dark:text-white max-w-7xl mx-auto w-full py-6 md:py-8 px-6 sm:px-12 md:px-16 flex flex-col sm:flex-row justify-between items-center gap-4"
                 >
-                    <h1 className="text-sm  tracking-widest  uppercase text-center sm:text-left">
+                    <p className="text-sm  tracking-widest  uppercase text-center sm:text-left">
                         {language === "id" ? "Berbasis di Makassar, Indonesia" : "Based in Makassar, Indonesia"}
-                    </h1>
+                    </p>
 
                     {/* Desktop Buttons (hidden on mobile, where they appear above GreenCard) */}
                     <div className="hidden md:flex items-center gap-2">

@@ -11,32 +11,16 @@ import Button from "@/app/components/ui/Button";
 import ProjectBrowserMockup from "@/app/components/Section/Projects/ProjectBrowserMockup";
 import { PROJECTS } from "@/app/components/Section/Projects/projectsData";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { EASE_OUT_EXPO, PAGE_VARIANTS, SECTION_ITEM_VARIANTS } from "@/app/lib/motion";
 
 /* ─── Animation Variants ───────────────────────────────── */
-
-const pageVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.12, delayChildren: 0.05 },
-    },
-};
-
-const fadeUp: Variants = {
-    hidden: { opacity: 0, y: 32 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-    },
-};
 
 const heroReveal: Variants = {
     hidden: { opacity: 0, y: "120%" },
     visible: {
         opacity: 1,
         y: "0%",
-        transition: { duration: 1.25, ease: [0.16, 1, 0.3, 1] },
+        transition: { duration: 1.25, ease: EASE_OUT_EXPO },
     },
 };
 
@@ -82,13 +66,13 @@ export default function ProjectDetailClient({
                 className="w-full min-h-screen bg-white dark:bg-black text-gray-800 dark:text-white transition-colors duration-200 overflow-x-clip"
             >
                 <motion.div
-                    variants={pageVariants}
+                    variants={PAGE_VARIANTS}
                     initial="hidden"
                     animate="visible"
                     className="w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-16 pt-24 sm:pt-28 md:pt-40 pb-16 md:pb-24 flex flex-col"
                 >
                     {/* ── Back Link ─────────────────────────── */}
-                    <motion.div variants={fadeUp}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <Link
                             href="/work"
                             className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-wider text-gray-800/60 dark:text-white/60 hover:text-primary dark:hover:text-lime-500 transition-colors mb-6 sm:mb-8 group"
@@ -111,7 +95,7 @@ export default function ProjectDetailClient({
                     </motion.div>
 
                     {/* ── Section Title ─────────────────────── */}
-                    <motion.div variants={fadeUp}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <SecTitle
                             number="01"
                             title={project.category}
@@ -123,7 +107,7 @@ export default function ProjectDetailClient({
                     </motion.div>
 
                     {/* ── Hero Title ────────────────────────── */}
-                    <motion.div variants={fadeUp} className="pb-4 sm:pb-8">
+                    <motion.div variants={SECTION_ITEM_VARIANTS} className="pb-4 sm:pb-8">
                         <div className="overflow-hidden pb-2 -mb-2">
                             <motion.h1
                                 variants={heroReveal}
@@ -136,7 +120,7 @@ export default function ProjectDetailClient({
 
                     {/* ── Meta Row ──────────────────────────── */}
                     <motion.div
-                        variants={fadeUp}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-black/10 dark:border-white/10"
                     >
                         <div className="flex items-center gap-6 sm:gap-8 md:gap-14 flex-wrap">
@@ -203,7 +187,7 @@ export default function ProjectDetailClient({
                     </motion.div>
 
                     {/* ── Hero Browser Mockup ───────────────── */}
-                    <motion.div variants={fadeUp} className="mt-8 sm:mt-12 md:mt-16">
+                    <motion.div variants={SECTION_ITEM_VARIANTS} className="mt-8 sm:mt-12 md:mt-16">
                         <div
                             className="w-full p-6 sm:p-10 md:p-14 lg:p-16 flex items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl md:rounded-3xl"
                             style={{ backgroundColor: project.bgColor }}
@@ -220,7 +204,7 @@ export default function ProjectDetailClient({
 
                     {/* ── Description & Tech ────────────────── */}
                     <motion.div
-                        variants={fadeUp}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="mt-12 sm:mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_320px] gap-10 md:gap-16"
                     >
                         {/* Left: Description */}
@@ -289,7 +273,7 @@ export default function ProjectDetailClient({
 
                     {/* ── Gallery (if available) ────────────── */}
                     {project.gallery && project.gallery.length > 0 && (
-                        <motion.div variants={fadeUp} className="mt-12 sm:mt-16 md:mt-20">
+                        <motion.div variants={SECTION_ITEM_VARIANTS} className="mt-12 sm:mt-16 md:mt-20">
                             <h2 className="text-lg sm:text-xl font-medium tracking-tight text-gray-800 dark:text-white mb-6 sm:mb-8">
                                 {language === "id" ? "Galeri" : "Gallery"}
                             </h2>
@@ -314,7 +298,7 @@ export default function ProjectDetailClient({
 
                     {/* ── Next Project ──────────────────────── */}
                     <motion.div
-                        variants={fadeUp}
+                        variants={SECTION_ITEM_VARIANTS}
                         className="mt-16 sm:mt-20 md:mt-28 pt-10 sm:pt-12 border-t border-black/10 dark:border-white/10"
                     >
                         <p className="text-[10px] sm:text-[11px] font-mono tracking-widest uppercase text-gray-800/50 dark:text-white/50 mb-4">

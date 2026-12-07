@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import Navbar from "@/app/components/Navbar";
 import ExperienceSection from "./components/ExperienceSection";
 import SecTitle from "../components/ui/SecTitle";
@@ -8,33 +8,7 @@ import GetToKnowMe from "./components/GetToKnowMe";
 import ContactSection from "../components/Section/Contact";
 import EducationSection from "./components/EducationSection";
 import Footer from "../components/Footer";
-
-
-const pageVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.14,
-            delayChildren: 0.05,
-        },
-    },
-};
-
-const sectionItemVariants: Variants = {
-    hidden: {
-        opacity: 0,
-        y: 32,
-    },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.85,
-            ease: [0.16, 1, 0.3, 1],
-        },
-    },
-};
+import { PAGE_VARIANTS, SECTION_ITEM_VARIANTS } from "@/app/lib/motion";
 
 export default function AboutPage() {
     return (
@@ -46,13 +20,13 @@ export default function AboutPage() {
                 className="w-full min-h-screen bg-white dark:bg-black text-gray-800 dark:text-white transition-colors duration-200 overflow-x-clip"
             >
                 <motion.div
-                    variants={pageVariants}
+                    variants={PAGE_VARIANTS}
                     initial="hidden"
                     animate="visible"
                     className="w-full max-w-7xl mx-auto px-5 sm:px-8 md:px-16 pt-24 sm:pt-28 md:pt-40 pb-16 md:pb-24 flex flex-col"
                 >
                     {/* Section 01: Header */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <SecTitle
                             number="02"
                             title="Get To Know Me"
@@ -62,22 +36,22 @@ export default function AboutPage() {
                     </motion.div>
 
                     {/* Section 01: Content */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <GetToKnowMe />
                     </motion.div>
 
                     {/* Section 02: Experience */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <ExperienceSection />
                     </motion.div>
 
                     {/* Section 03: Education */}
-                    <motion.div variants={sectionItemVariants}>
+                    <motion.div variants={SECTION_ITEM_VARIANTS}>
                         <EducationSection />
                     </motion.div>
 
                     {/* Section 04: Contact */}
-                    <motion.div variants={sectionItemVariants} className="w-full pt-4 sm:pt-8 md:pt-12">
+                    <motion.div variants={SECTION_ITEM_VARIANTS} className="w-full pt-4 sm:pt-8 md:pt-12">
                         <ContactSection
                             className="py-4 sm:py-6 md:py-10 px-0"
                             sectionNumber="04"

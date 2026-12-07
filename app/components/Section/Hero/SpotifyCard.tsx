@@ -70,24 +70,29 @@ export default function SpotifyCard() {
     const [hasEntered, setHasEntered] = useState(false);
 
     useEffect(() => {
-        // Pick a random progress between 25% and 75% on client mount
-        const randomPercent = Math.floor(Math.random() * 50) + 25;
-        const initialSec = Math.floor((randomPercent / 100) * TOTAL_DEFAULT_SEC);
-        setCurrentSec(initialSec);
+        // Defer random client start offset and entrance completion to async callbacks
+        const randomTimer = setTimeout(() => {
+            const randomPercent = Math.floor(Math.random() * 50) + 25;
+            setCurrentSec(Math.floor((randomPercent / 100) * TOTAL_DEFAULT_SEC));
+        }, 0);
 
-        // Transition from initial entrance ease to smooth linear playback progression
-        const timer = setTimeout(() => {
+        const enterTimer = setTimeout(() => {
             setHasEntered(true);
         }, 1700);
 
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(randomTimer);
+            clearTimeout(enterTimer);
+        };
     }, []);
 
     // Fetch live Spotify data if available
     useEffect(() => {
+        const controller = new AbortController();
+
         const fetchNowPlaying = async () => {
             try {
-                const res = await fetch("/api/spotify");
+                const res = await fetch("/api/spotify", { signal: controller.signal });
                 if (res.ok) {
                     const json = await res.json();
                     if (json.isPlaying) {
@@ -98,13 +103,18 @@ export default function SpotifyCard() {
                     }
                 }
             } catch (err) {
-                console.error("Failed to fetch Spotify", err);
+                if ((err as Error).name !== "AbortError") {
+                    console.error("Failed to fetch Spotify", err);
+                }
             }
         };
 
         fetchNowPlaying();
         const interval = setInterval(fetchNowPlaying, 15000);
-        return () => clearInterval(interval);
+        return () => {
+            controller.abort();
+            clearInterval(interval);
+        };
     }, []);
 
     // Continuously advance track time & progress bar second by second

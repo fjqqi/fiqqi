@@ -2,12 +2,15 @@ const client_id = process.env.SPOTIFY_CLIENT_ID;
 const client_secret = process.env.SPOTIFY_CLIENT_SECRET;
 const refresh_token = process.env.SPOTIFY_REFRESH_TOKEN;
 
-const basic = Buffer.from(`${client_id}:${client_secret}`).toString("base64");
-const NOW_PLAYING_ENDPOINT = `https://api.spotify.com/v1/me/player/currently-playing`;
-const TOKEN_ENDPOINT = `https://accounts.spotify.com/api/token`;
+const NOW_PLAYING_ENDPOINT = "https://api.spotify.com/v1/me/player/currently-playing";
+const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token";
 
-// 1. Exchange the refresh token for a temporary 1-hour access token
-const getAccessToken = async () => {
+const getAccessToken = async (): Promise<string | null> => {
+    if (!client_id || !client_secret || !refresh_token) {
+        return null;
+    }
+
+    const basic = Buffer.from(`${client_id}:${client_secret}`).toString("base64");
     const response = await fetch(TOKEN_ENDPOINT, {
         method: "POST",
         headers: {
@@ -16,20 +19,24 @@ const getAccessToken = async () => {
         },
         body: new URLSearchParams({
             grant_type: "refresh_token",
-            refresh_token: refresh_token || "",
+            refresh_token,
         }),
+        cache: "no-store",
     });
 
-    return response.json();
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as { access_token?: string };
+    return data.access_token ?? null;
 };
 
-// 2. Fetch what you are currently playing from Spotify
-export const getNowPlaying = async () => {
-    const { access_token } = await getAccessToken();
+export const getNowPlaying = async (): Promise<Response | null> => {
+    const accessToken = await getAccessToken();
+    if (!accessToken) return null;
 
     return fetch(NOW_PLAYING_ENDPOINT, {
         headers: {
-            Authorization: `Bearer ${access_token}`,
+            Authorization: `Bearer ${accessToken}`,
         },
         cache: "no-store",
     });
