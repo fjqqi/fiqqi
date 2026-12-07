@@ -5,7 +5,7 @@ export const PROJECTS: Project[] = [
         id: "bukit-baruga",
         title: "Bukit Baruga",
         link: "bukitbaruga.co.id",
-        url: "https://www.bukitbaruga.co.id",
+        url: "https://bukitbaruga.co.id/",
         category: "Website",
         type: "WEBSITE",
         image: "/projects/baruga.webp",

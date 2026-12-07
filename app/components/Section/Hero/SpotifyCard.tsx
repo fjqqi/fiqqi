@@ -161,15 +161,15 @@ export default function SpotifyCard() {
             variants={cardContainerVariants}
             initial="hidden"
             animate="visible"
-            whileHover={{ scale: 1.015 }}
-            whileTap={{ scale: 0.985 }}
-            className="spotifyCard group block w-full bg-white dark:bg-zinc-900/90 text-gray-800 dark:text-white p-2.5 rounded-[16px] shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.4)] border border-transparent dark:border-white/15 hover:shadow-md transition-all duration-200"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.99 }}
+            className="spotifyCard group block w-full bg-white dark:bg-zinc-900 text-gray-800 dark:text-white p-2.5 rounded-xl shadow-sm border border-black/5 dark:border-white/15 hover:shadow-md transition-all duration-200"
         >
             <div className="flex items-center gap-2.5">
                 {/* Album Cover */}
                 <motion.div
                     variants={albumVariants}
-                    className="relative w-11 h-11 rounded-[10px] overflow-hidden shrink-0 shadow-inner bg-neutral-100 dark:bg-zinc-800"
+                    className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-black/5 dark:border-white/10 bg-neutral-100 dark:bg-zinc-800"
                 >
                     <Image
                         src={albumImageUrl}
@@ -181,13 +181,13 @@ export default function SpotifyCard() {
                 </motion.div>
 
                 {/* Song Details */}
-                <motion.div variants={itemVariants} className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-[14px] font-semibold text-neutral-800 dark:text-zinc-100 leading-tight">
-                        <span className="truncate max-w-[90px]">{title}</span>
+                <motion.div variants={itemVariants} className="min-w-0 flex-1 pr-1">
+                    <div className="text-[13.5px] font-medium tracking-tight text-neutral-900 dark:text-zinc-100 leading-tight truncate">
+                        {title}
                     </div>
 
-                    <div className="text-[12px] text-neutral-500 dark:text-zinc-400 font-normal mt-0.5">
-                        <span className="truncate text-neutral-500 dark:text-zinc-400 font-normal max-w-[75px]">{artist}</span>
+                    <div className="text-[12px] text-neutral-500 dark:text-zinc-400 font-light mt-0.5 truncate">
+                        {artist}
                     </div>
                 </motion.div>
 
@@ -198,7 +198,7 @@ export default function SpotifyCard() {
                         alt="Spotify"
                         width={18}
                         height={18}
-                        className="w-[24px] h-[24px] opacity-90 group-hover:opacity-100 transition-opacity"
+                        className="w-[18px] h-[18px] opacity-80 group-hover:opacity-100 transition-opacity"
                     />
                 </motion.div>
             </div>
@@ -209,7 +209,7 @@ export default function SpotifyCard() {
                     {currentTime}
                 </span>
 
-                <div className="flex-1 h-1.5 bg-neutral-200/90 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div className="flex-1 h-[3px] bg-neutral-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${progressPercent}%` }}
@@ -218,7 +218,7 @@ export default function SpotifyCard() {
                                 ? { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.55 }
                                 : { duration: 1, ease: "linear" }
                         }
-                        className="h-full bg-neutral-400 dark:bg-zinc-300 rounded-full"
+                        className="h-full bg-primary dark:bg-lime-500 rounded-full"
                     />
                 </div>
 

@@ -12,43 +12,54 @@ const PhysicsStickers = dynamic(() => import("./PhysicsStickers"), {
 export default function GreenCard() {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 60, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{
-                duration: 1.25,
+                duration: 0.9,
                 ease: [0.16, 1, 0.3, 1],
-                delay: 0.25,
+                delay: 0.2,
             }}
-            className="relative w-full h-[360px] md:w-[340px] md:h-[450px] p-3.5 rounded-[20px] bg-[#375D05] md:bg-primary/75 dark:bg-[#1a2f07] md:dark:bg-[#1a2f07]/85 md:backdrop-blur-2xl md:backdrop-saturate-150 border border-white/30 
-            shadow-xl
-            dark:border-white/15 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_20px_45px_rgba(0,0,0,0.5)] flex flex-col justify-end overflow-hidden"
+            className="relative w-full h-[380px] md:w-[350px] lg:w-[370px] md:h-[460px] p-3.5 rounded-[4px] bg-[#2f5109] dark:bg-[#172806] border border-black/15 dark:border-white/12 shadow-[0_14px_34px_-14px_rgba(28,50,5,0.32)] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)] flex flex-col justify-between overflow-hidden"
         >
-            {/* Subtle Glass Sheen / Reflection */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/10 dark:from-white/10 dark:via-transparent dark:to-black/30 pointer-events-none rounded-[20px] z-0" />
+            {/* Soft natural top light falloff */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_0%,rgba(255,255,255,0.09)_0%,transparent_68%)] z-0"
+            />
 
-            {/* Frosted Glass Grain / Noise Texture (desktop only for optimal mobile GPU performance) */}
-            {/* <div
-                className="hidden md:block absolute inset-0 pointer-events-none rounded-[34px] opacity-25 dark:opacity-35 mix-blend-overlay z-0"
-                style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-                }}
-            /> */}
+            {/* Quiet brand watermark tying into the Footer's oversized wordmark */}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute top-9 -left-2 text-[7.5rem] md:text-[8.5rem] font-bold tracking-tighter leading-none text-white/[0.06] z-0"
+            >
+                ぴき.
+            </span>
 
-            {/* Interactive Physics Stickers with 8px Gap and generous spacing above SpotifyCard */}
-            <PhysicsStickers floorOffset={116} padding={20} />
+            {/* Minimal editorial top caption */}
+            <div className="relative z-10 flex items-baseline justify-between px-1 pt-0.5 text-white/55 select-none pointer-events-none">
+                <span className=" text-[13px] tracking-normal text-white/75">
+                    @FJQQI
+                </span >
+                <span className="text-[11px] font-medium tracking-wider">
+                    序
+                </span>
+            </div>
 
-            {/* Bottom Row: Spotify Card + Diagonal Arrow Button */}
-            <div className="relative z-10 flex items-end gap-2 w-full">
+            {/* Interactive Physics Stickers */}
+            <PhysicsStickers floorOffset={114} padding={16} />
+
+            {/* Bottom Dock: Spotify Card + Flush-Height Action Button */}
+            <div className="relative z-10 flex items-stretch gap-2 w-full">
                 <div className="flex-1 min-w-0">
                     <SpotifyCard />
                 </div>
 
                 <a
-                    href="#about"
-                    aria-label="Open"
-                    className="w-[52px] h-[52px] rounded-full bg-white dark:bg-zinc-900/90 text-gray-800 dark:text-white border border-transparent dark:border-white/15 flex items-center justify-center shrink-0 shadow-sm dark:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:scale-105 active:scale-95 transition-all group"
+                    href="#projects"
+                    aria-label="Jump to selected work"
+                    className="w-[48px] rounded-[4px] bg-white dark:bg-zinc-900 text-gray-800 dark:text-white border border-black/5 dark:border-white/10 flex items-center justify-center shrink-0 hover:bg-neutral-900 hover:text-white dark:hover:bg-lime-500 dark:hover:text-neutral-950 transition-colors duration-200 group"
                 >
-                    <ArrowUpRightIcon className="w-5 h-5 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRightIcon className="w-[18px] h-[18px] stroke-[2] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
             </div>
         </motion.div>
