@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react"
-import Image from "next/image"
-import Guwe from "@/public/guwe.webp"
-import InteractiveAsterisk from "@/app/components/ui/InteractiveAsterisk"
-
-import { motion, type Variants } from "framer-motion"
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Guwe from "@/public/guwe.webp";
+import InteractiveAsterisk from "@/app/components/ui/InteractiveAsterisk";
+import { motion, type Variants } from "framer-motion";
 
 const containerVariants: Variants = {
     hidden: {},
@@ -47,12 +46,98 @@ const subtextVariants: Variants = {
     },
 };
 
+const DESIGN_FONT_STYLES = [
+    {
+        id: "serif",
+        className: "italic font-serif font-normal tracking-tight",
+    },
+    {
+        id: "blackletter",
+        className: "not-italic [font-family:var(--font-blackletter)] font-normal tracking-normal text-[1.04em]",
+    },
+    {
+        id: "script",
+        className: "not-italic [font-family:var(--font-script)] font-normal tracking-normal text-[1.02em]",
+    },
+    {
+        id: "pixel",
+        className: "not-italic [font-family:var(--font-pixel)] font-bold tracking-tight text-[0.94em]",
+    },
+] as const;
+
+function CyclingDesignWord() {
+    const [fontIndex, setFontIndex] = useState(0);
+
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const interval = setInterval(() => {
+            setFontIndex((prev) => (prev + 1) % DESIGN_FONT_STYLES.length);
+        }, 700);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const activeFont = DESIGN_FONT_STYLES[fontIndex];
+
+    return (
+        <span
+            onClick={() => setFontIndex((prev) => (prev + 1) % DESIGN_FONT_STYLES.length)}
+            className="relative inline-grid place-items-center px-1.5 sm:px-2 py-0.5 -rotate-[1deg] border border-[#3f6212]/70 dark:border-lime-500/75 text-[#3f6212] dark:text-lime-500 select-none cursor-pointer shrink-0"
+        >
+            {/* 4 Corner Selection Handles (Figma / Illustrator text-box style) */}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-[3px] -left-[3px] w-[5px] h-[5px] sm:w-[6px] sm:h-[6px] bg-white dark:bg-black border border-[#3f6212] dark:border-lime-500"
+            />
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-[3px] -right-[3px] w-[5px] h-[5px] sm:w-[6px] sm:h-[6px] bg-white dark:bg-black border border-[#3f6212] dark:border-lime-500"
+            />
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-[3px] -left-[3px] w-[5px] h-[5px] sm:w-[6px] sm:h-[6px] bg-white dark:bg-black border border-[#3f6212] dark:border-lime-500"
+            />
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-[3px] -right-[3px] w-[5px] h-[5px] sm:w-[6px] sm:h-[6px] bg-white dark:bg-black border border-[#3f6212] dark:border-lime-500"
+            />
+
+            {/* Typography Baseline Guide */}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-[18%] h-px bg-[#3f6212]/25 dark:bg-lime-500/25"
+            />
+
+            {/* Invisible Sizers across all 4 fonts so the box never shifts horizontally or vertically */}
+            {DESIGN_FONT_STYLES.map((style) => (
+                <span
+                    key={style.id}
+                    aria-hidden="true"
+                    className={`[grid-area:1/1] invisible pointer-events-none leading-none whitespace-nowrap pr-[0.06em] ${style.className}`}
+                >
+                    design
+                </span>
+            ))}
+
+            {/* Live Cycling Word + Blinking Text Caret */}
+            <span className="[grid-area:1/1] relative z-10 inline-flex items-baseline leading-none whitespace-nowrap">
+                <span className={activeFont.className}>design</span>
+                <span
+                    aria-hidden="true"
+                    className="inline-block w-[1.5px] h-[0.68em] ml-[0.05em] bg-current self-center animate-caret-blink motion-reduce:animate-none"
+                />
+            </span>
+        </span>
+    );
+}
+
 export default function HeroText() {
     const [h1Done, setH1Done] = useState(false);
 
     const bioCopy = (
         <>
-            Hi, I&apos;m <span className="text-primary dark:text-lime-600">Fiqqi</span> 🧑‍💻 i love making things for screens.
+            Hi, I&apos;m <span className="text-primary dark:text-lime-600 font-bold">Fiqqi</span> 🧑‍💻 i love making things for screens.
             sometimes with pixels, sometimes with code
         </>
     );
@@ -81,23 +166,21 @@ export default function HeroText() {
                                 <Image src={Guwe} alt="" width={100} height={100} className="text-primary w-full h-full" />
                             </div>
                             <span>through</span>
-                            <div className="border border-black dark:border-white rounded-full w-11 h-11 flex items-center justify-center shrink-0">
-                                <InteractiveAsterisk className="w-6 h-6 text-primary dark:text-lime-600" />
+                            <div className="border border-black dark:border-white rounded-full w-9 h-9 flex items-center justify-center shrink-0">
+                                <InteractiveAsterisk className="w-5 h-5 text-primary dark:text-lime-600" />
                             </div>
                         </motion.div>
                     </div>
 
-                    {/* Line 3: italic serif "design" + & code. */}
-                    <div className="overflow-hidden pb-1 -mb-1 mt-2">
+                    {/* Line 3: font-cycling "design" + & code. */}
+                    <div className="overflow-hidden py-2 -my-1 mt-2 px-2">
                         <motion.div
                             variants={itemVariants}
                             onAnimationComplete={() => setH1Done(true)}
                             className="flex items-center justify-center gap-2"
                         >
-                            <span className="italic font-serif text-[#3f6212] dark:text-green-900">
-                                design
-                            </span>
-                            <span>& code.</span>
+                            <CyclingDesignWord />
+                            <span>&amp; code.</span>
                         </motion.div>
                     </div>
                 </h1>
@@ -133,21 +216,19 @@ export default function HeroText() {
                         </motion.div>
                     </div>
 
-                    {/* Second line: through + asterisk badge + italic serif "design" + & code. */}
-                    <div className="overflow-hidden pb-2 -mb-2 mt-2">
+                    {/* Second line: through + asterisk badge + font-cycling "design" + & code. */}
+                    <div className="overflow-hidden py-2.5 -my-1.5 mt-2 px-1">
                         <motion.div
                             variants={itemVariants}
                             onAnimationComplete={() => setH1Done(true)}
-                            className="flex items-center gap-4"
+                            className="flex items-center gap-3 whitespace-nowrap"
                         >
                             <span>through</span>
-                            <div className="border border-black dark:border-white rounded-full w-16 h-16 flex items-center justify-center shrink-0">
-                                <InteractiveAsterisk className="w-9 h-9 text-primary dark:text-lime-600" />
+                            <div className="border border-black dark:border-white rounded-full w-12 h-12 flex items-center justify-center shrink-0">
+                                <InteractiveAsterisk className="w-6 h-6 text-primary dark:text-lime-600" />
                             </div>
-                            <span className="italic font-serif text-[#3f6212] dark:text-lime-600">
-                                design
-                            </span>
-                            <span>& code.</span>
+                            <CyclingDesignWord />
+                            <span className="whitespace-nowrap">&amp; code.</span>
                         </motion.div>
                     </div>
                 </h1>
@@ -158,11 +239,9 @@ export default function HeroText() {
                         variants={subtextVariants}
                         initial="hidden"
                         animate={h1Done ? "visible" : "hidden"}
-                        className="text-2xl  text-gray-800/60 dark:text-white/80 tracking-tighter"
+                        className="text-lg uppercase text-gray-800/60 dark:text-white/80 tracking-wide"
                     >
-
                         {bioCopy}
-
                     </motion.h4>
                 </div>
             </motion.div>

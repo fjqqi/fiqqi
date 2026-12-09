@@ -158,6 +158,7 @@ export default function SpotifyCard() {
             href={songUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-cursor="LISTEN"
             variants={cardContainerVariants}
             initial="hidden"
             animate="visible"

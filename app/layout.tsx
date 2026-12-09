@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Inria_Serif } from "next/font/google";
+import {
+  Inter,
+  Inria_Serif,
+  UnifrakturMaguntia,
+  Satisfy,
+  Pixelify_Sans,
+} from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "./components/SmoothScroll";
+import CustomCursor from "./components/ui/CustomCursor";
 import { LanguageProvider } from "./context/LanguageContext";
 
 const inter = Inter({
@@ -18,6 +25,27 @@ const inriaSerif = Inria_Serif({
   style: ["normal", "italic"],
 });
 
+const unifraktur = UnifrakturMaguntia({
+  variable: "--font-blackletter",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+const satisfy = Satisfy({
+  variable: "--font-script",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+const pixelify = Pixelify_Sans({
+  variable: "--font-pixel",
+  subsets: ["latin"],
+  weight: ["700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Fiqqi | Your friendly neighborhood developer",
   description: "Your friendly neighborhood developer.",
@@ -28,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${inriaSerif.variable} text-gray-800 dark:text-white h-full antialiased`}
+      className={`${inter.variable} ${inriaSerif.variable} ${unifraktur.variable} ${satisfy.variable} ${pixelify.variable} text-gray-800 dark:text-white h-full antialiased`}
     >
       <head>
         <Script
@@ -48,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
         <LanguageProvider>
+          <CustomCursor />
           <SmoothScroll>
             {children}
           </SmoothScroll>

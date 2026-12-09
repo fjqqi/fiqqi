@@ -381,6 +381,7 @@ export default function PhysicsStickers({
                             ref={(el) => {
                                 stickerRefs.current[i] = el;
                             }}
+                            data-cursor="DRAG"
                             href={s.href}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -399,6 +400,7 @@ export default function PhysicsStickers({
                         ref={(el) => {
                             stickerRefs.current[i] = el;
                         }}
+                        data-cursor="DRAG"
                         className={`${commonClass} ${s.textColor} ${ready ? "opacity-100" : "opacity-0"}`}
                         style={{ touchAction: "pan-y" }}
                     >

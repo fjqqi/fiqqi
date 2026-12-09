@@ -14,6 +14,7 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
     return (
         <Link
             href={`/work/${project.id}`}
+            data-cursor="VIEW"
             aria-label={`View ${project.title} project details`}
             className={`group block shrink-0 p-6 sm:p-7 md:p-8 text-white transition-all duration-300  hover:shadow-2xl cursor-pointer relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-white/50 ${className ?? "w-[82vw] sm:w-[430px] md:w-[480px] lg:w-[530px]"
                 }`}

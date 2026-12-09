@@ -21,6 +21,7 @@ export default function WorkProjectCard({ project, index }: WorkProjectCardProps
         >
             <Link
                 href={`/work/${project.id}`}
+                data-cursor="VIEW"
                 aria-label={`View ${project.title} project details`}
                 className="group block w-full focus:outline-none"
             >

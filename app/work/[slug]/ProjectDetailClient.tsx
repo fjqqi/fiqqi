@@ -309,6 +309,7 @@ export default function ProjectDetailClient({
 
                         <Link
                             href={`/work/${nextProject.id}`}
+                            data-cursor="NEXT"
                             className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6"
                         >
                             <h3 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal tracking-tight text-gray-800 dark:text-white group-hover:text-primary dark:group-hover:text-lime-500 transition-colors">
