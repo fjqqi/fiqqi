@@ -11,7 +11,7 @@ export default function HeroBottom() {
     return (
         <>
             <section className="bg-white dark:bg-black">
-                <motion.div
+                {/* <motion.div
                     initial={{ scaleX: 0, opacity: 0 }}
                     animate={{ scaleX: 1, opacity: 1 }}
                     transition={{
@@ -20,7 +20,7 @@ export default function HeroBottom() {
                         delay: 0.6,
                     }}
                     className="w-full h-px bg-black/10 dark:bg-white/15 origin-left"
-                />
+                /> */}
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
