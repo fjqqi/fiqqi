@@ -35,7 +35,7 @@ const buttonItemVariants: Variants = {
 
 export default function HeroSection() {
     return (
-        <div className="relative isolate w-full flex flex-col justify-between overflow-x-hidden min-h-[calc(100dvh-5rem)] md:min-h-[calc(100dvh-5.5rem)]">
+        <div className="relative isolate w-full flex flex-col justify-between overflow-x-clip min-h-[calc(100svh-5rem)] md:min-h-[calc(100dvh-5.5rem)]">
 
             <div
                 aria-hidden="true"
@@ -44,7 +44,7 @@ export default function HeroSection() {
             <main className="w-full max-w-7xl pb-10 md:pb-12 mx-auto flex-1 flex flex-col justify-center px-6 sm:px-12 md:px-16 text-gray-800 dark:text-white">
                 <div className="flex-1 flex flex-col md:flex-row w-full justify-between items-center md:py-12 gap-0 md:gap-12">
                     {/* Top Content: HeroText + Mobile Buttons (fills viewport so GreenCard is 30% visible before scroll) */}
-                    <div className="w-full md:w-auto flex flex-col items-center md:items-start justify-center min-h-[calc(100dvh-256px-5rem)] md:min-h-0 py-6 md:py-0">
+                    <div className="w-full md:w-auto flex flex-col items-center md:items-start justify-center min-h-[calc(100svh-256px-5rem)] md:min-h-0 py-6 md:py-0">
                         <HeroText />
 
                     </div>

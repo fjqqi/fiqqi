@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 import Pic1 from "@/public/services/1.webp";
@@ -54,6 +54,20 @@ const SERVICES_ID = [
     },
 ];
 
+function subscribeMobileQuery(cb: () => void) {
+    const mq = window.matchMedia("(max-width: 767px)");
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+}
+
+function getMobileSnapshot() {
+    return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getMobileServerSnapshot() {
+    return false;
+}
+
 export default function ServicesSection() {
     // =========================================================================
     // HOW THIS STICKY PARALLAX SCROLL WORKS:
@@ -81,14 +95,11 @@ export default function ServicesSection() {
     const containerRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
     const activeIndexRef = useRef(0);
-    const [isMobile, setIsMobile] = useState(false);
-
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener("resize", checkMobile);
-        return () => window.removeEventListener("resize", checkMobile);
-    }, []);
+    const isMobile = useSyncExternalStore(
+        subscribeMobileQuery,
+        getMobileSnapshot,
+        getMobileServerSnapshot
+    );
 
     // Track scroll progress across the services section
     const { scrollYProgress } = useScroll({
@@ -217,7 +228,7 @@ export default function ServicesSection() {
                         style={{ y: isMobile ? mobileY : 0 }}
                     >
                         <div className="h-[38vh] sm:h-[40vh] md:h-[90vh] shrink-0 relative w-full rounded-2xl md:rounded-none overflow-hidden shadow-sm md:shadow-none">
-                            <Image src={Pic1} alt="Design 1" className="w-full h-full object-cover" priority sizes="(max-width: 768px) 100vw, 50vw" />
+                            <Image src={Pic1} alt="Design 1" className="w-full h-full object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
                         </div>
 
                         <div className="h-[38vh] sm:h-[40vh] md:h-[90vh] shrink-0 relative w-full rounded-2xl md:rounded-none overflow-hidden shadow-sm md:shadow-none">

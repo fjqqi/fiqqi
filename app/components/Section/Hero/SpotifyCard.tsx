@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, type Variants } from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
 
 interface SpotifyData {
     isPlaying: boolean;
@@ -65,6 +65,8 @@ const albumVariants: Variants = {
 const TOTAL_DEFAULT_SEC = 286; // 4m 46s (3.04 + 1.42)
 
 export default function SpotifyCard() {
+    const cardRef = useRef<HTMLAnchorElement>(null);
+    const isInView = useInView(cardRef, { margin: "80px" });
     const [data, setData] = useState<SpotifyData | null>(null);
     const [currentSec, setCurrentSec] = useState<number>(184); // 3:04 initial for hydration match
     const [hasEntered, setHasEntered] = useState(false);
@@ -86,11 +88,13 @@ export default function SpotifyCard() {
         };
     }, []);
 
-    // Fetch live Spotify data if available
+    // Fetch live Spotify data only while card is visible in viewport
     useEffect(() => {
+        if (!isInView) return;
         const controller = new AbortController();
 
         const fetchNowPlaying = async () => {
+            if (document.hidden) return;
             try {
                 const res = await fetch("/api/spotify", { signal: controller.signal });
                 if (res.ok) {
@@ -115,15 +119,16 @@ export default function SpotifyCard() {
             controller.abort();
             clearInterval(interval);
         };
-    }, []);
+    }, [isInView]);
 
-    // Continuously advance track time & progress bar second by second
+    // Advance track time only while in view (eliminates offscreen state updates & re-renders during scroll)
     useEffect(() => {
+        if (!isInView) return;
+
         const ticker = setInterval(() => {
             setCurrentSec((prev) => {
                 const total = data?.durationMs ? Math.floor(data.durationMs / 1000) : TOTAL_DEFAULT_SEC;
                 if (prev >= total - 3) {
-                    // Loop back to a random start point in the early part of the track
                     return Math.floor(Math.random() * 25) + 15;
                 }
                 return prev + 1;
@@ -131,7 +136,7 @@ export default function SpotifyCard() {
         }, 1000);
 
         return () => clearInterval(ticker);
-    }, [data?.durationMs]);
+    }, [isInView, data?.durationMs]);
 
     const isLive = data?.isPlaying;
     const title = isLive && data?.title ? data.title : DEFAULT_TRACK.title;
@@ -155,6 +160,7 @@ export default function SpotifyCard() {
 
     return (
         <motion.a
+            ref={cardRef}
             href={songUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -212,14 +218,14 @@ export default function SpotifyCard() {
 
                 <div className="flex-1 h-[3px] bg-neutral-200 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progressPercent}%` }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: progressPercent / 100 }}
                         transition={
                             !hasEntered
                                 ? { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.55 }
                                 : { duration: 1, ease: "linear" }
                         }
-                        className="h-full bg-primary dark:bg-lime-500 rounded-full"
+                        className="h-full w-full origin-left bg-primary dark:bg-lime-500 rounded-full"
                     />
                 </div>
 

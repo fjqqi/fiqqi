@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Guwe from "@/public/guwe.webp";
 import InteractiveAsterisk from "@/app/components/ui/InteractiveAsterisk";
-import { motion, type Variants } from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
 
 const containerVariants: Variants = {
     hidden: {},
@@ -67,8 +67,11 @@ const DESIGN_FONT_STYLES = [
 
 function CyclingDesignWord() {
     const [fontIndex, setFontIndex] = useState(0);
+    const wordRef = useRef<HTMLSpanElement>(null);
+    const isInView = useInView(wordRef, { margin: "40px" });
 
     useEffect(() => {
+        if (!isInView) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const interval = setInterval(() => {
@@ -76,12 +79,13 @@ function CyclingDesignWord() {
         }, 700);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [isInView]);
 
     const activeFont = DESIGN_FONT_STYLES[fontIndex];
 
     return (
         <span
+            ref={wordRef}
             onClick={() => setFontIndex((prev) => (prev + 1) % DESIGN_FONT_STYLES.length)}
             className="relative inline-grid place-items-center px-1.5 sm:px-2 py-0.5 -rotate-[1deg] border border-[#3f6212]/70 dark:border-lime-500/75 text-[#3f6212] dark:text-lime-500 select-none cursor-pointer shrink-0"
         >
@@ -125,7 +129,7 @@ function CyclingDesignWord() {
                 <span className={activeFont.className}>design</span>
                 <span
                     aria-hidden="true"
-                    className="inline-block w-[1.5px] h-[0.68em] ml-[0.05em] bg-current self-center animate-caret-blink motion-reduce:animate-none"
+                    className={`inline-block w-[1.5px] h-[0.68em] ml-[0.05em] bg-current self-center motion-reduce:animate-none ${isInView ? "animate-caret-blink" : "opacity-0"}`}
                 />
             </span>
         </span>
@@ -163,7 +167,7 @@ export default function HeroText() {
                     <div className="overflow-hidden pb-1 -mb-1 mt-2">
                         <motion.div variants={itemVariants} className="flex items-center justify-center gap-2.5">
                             <div className="border border-black dark:border-white rounded-full w-24 h-11 bg-primary overflow-hidden flex items-center justify-center shrink-0">
-                                <Image src={Guwe} alt="" width={100} height={100} className="text-primary w-full h-full" />
+                                <Image src={Guwe} alt="Fiqqi" width={100} height={100} priority className="text-primary w-full h-full object-cover" />
                             </div>
                             <span>through</span>
                             <div className="border border-black dark:border-white rounded-full w-9 h-9 flex items-center justify-center shrink-0">
@@ -211,7 +215,7 @@ export default function HeroText() {
                         <motion.div variants={itemVariants} className="flex items-center gap-4">
                             <span>I bring ideas to life</span>
                             <div className="border border-black dark:border-white rounded-full w-36 h-16 bg-primary overflow-hidden flex items-center justify-center">
-                                <Image src={Guwe} alt="" width={100} height={100} className="text-primary w-full h-full" />
+                                <Image src={Guwe} alt="Fiqqi" width={100} height={100} priority className="text-primary w-full h-full object-cover" />
                             </div>
                         </motion.div>
                     </div>

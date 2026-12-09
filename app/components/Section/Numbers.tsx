@@ -126,10 +126,12 @@ function MarqueeRow({
     items,
     direction = "left",
     speed = 28,
+    paused = false,
 }: {
     items: string[];
     direction?: "left" | "right";
     speed?: number;
+    paused?: boolean;
 }) {
     // Duplicate items to ensure seamless loop
     const full = [...items, ...items];
@@ -139,7 +141,11 @@ function MarqueeRow({
         <div className="relative w-full overflow-hidden flex select-none py-1">
             <div
                 className={`flex shrink-0 items-center whitespace-nowrap ${animClass}`}
-                style={{ animationDuration: `${speed}s` }}
+                style={{
+                    animationDuration: `${speed}s`,
+                    animationPlayState: paused ? "paused" : "running",
+                    willChange: paused ? "auto" : "transform",
+                }}
             >
                 {full.map((item, idx) => (
                     <span key={idx} className="inline-flex items-center">
@@ -157,6 +163,9 @@ function MarqueeRow({
 export default function NumbersSection() {
     const { language } = useLanguage();
     const stats = language === "id" ? STATS_ID : STATS_EN;
+    const marqueeRef = useRef<HTMLDivElement>(null);
+    const marqueeInView = useInView(marqueeRef, { margin: "100px" });
+    const paused = !marqueeInView;
 
     return (
         <div className="w-full bg-gray-200/70 dark:bg-zinc-900 transition-colors">
@@ -192,13 +201,16 @@ export default function NumbersSection() {
 
                     </div>
 
-                    {/* Stacks Marquee Below */}
-                    <div className="w-full overflow-hidden border-t mt-20 border-black/15 dark:border-white/15 pt-8 pb-16">
+                    {/* Stacks Marquee Below (paused when offscreen to free GPU compositing during scroll) */}
+                    <div
+                        ref={marqueeRef}
+                        className="w-full overflow-hidden border-t mt-20 border-black/15 dark:border-white/15 pt-8 pb-16"
+                    >
                         <div className="flex flex-col gap-2.5 sm:gap-3.5 md:gap-4">
-                            <MarqueeRow items={MARQUEE_ROW_1} direction="left" speed={28} />
-                            <MarqueeRow items={MARQUEE_ROW_2} direction="right" speed={34} />
-                            <MarqueeRow items={MARQUEE_ROW_3} direction="left" speed={26} />
-                            <MarqueeRow items={MARQUEE_ROW_4} direction="right" speed={32} />
+                            <MarqueeRow items={MARQUEE_ROW_1} direction="left" speed={28} paused={paused} />
+                            <MarqueeRow items={MARQUEE_ROW_2} direction="right" speed={34} paused={paused} />
+                            <MarqueeRow items={MARQUEE_ROW_3} direction="left" speed={26} paused={paused} />
+                            <MarqueeRow items={MARQUEE_ROW_4} direction="right" speed={32} paused={paused} />
                         </div>
                     </div>
                 </div>

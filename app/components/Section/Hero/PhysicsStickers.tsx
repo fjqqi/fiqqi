@@ -289,6 +289,11 @@ export default function PhysicsStickers({
                 idleFrames++;
                 // Stop loop once resting for 60 consecutive frames (~1s of stillness)
                 if (idleFrames > 60) {
+                    // Release GPU compositing layers once stickers settle so scrolling stays silky on iOS
+                    for (let i = 0; i < stickerRefs.current.length; i++) {
+                        const el = stickerRefs.current[i];
+                        if (el) el.style.willChange = "auto";
+                    }
                     animId = 0;
                     return;
                 }
@@ -303,6 +308,10 @@ export default function PhysicsStickers({
             if (!isFinePointer) return; // Do not wake up on mobile touch
             idleFrames = 0;
             if (!animId && isRunning) {
+                for (let i = 0; i < stickerRefs.current.length; i++) {
+                    const el = stickerRefs.current[i];
+                    if (el) el.style.willChange = "transform";
+                }
                 animId = requestAnimationFrame(tick);
             }
         };

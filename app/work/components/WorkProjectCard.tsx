@@ -34,7 +34,7 @@ export default function WorkProjectCard({ project, index }: WorkProjectCardProps
                         <ProjectBrowserMockup
                             image={project.image}
                             title={project.title}
-                            priority={index < 4}
+                            priority={index < 2}
                         />
                     </div>
                 </div>

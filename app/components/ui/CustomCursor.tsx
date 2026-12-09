@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { useFinePointer } from "@/app/lib/useFinePointer";
 
 type CursorMode = "default" | "interactive" | "label" | "hidden";
 
@@ -19,6 +20,7 @@ const NATIVE_CURSOR_SELECTOR =
  * - Inert on touch / coarse-pointer devices and respects `prefers-reduced-motion`.
  */
 export default function CustomCursor() {
+    const isFinePointer = useFinePointer();
     const pathname = usePathname();
     const primaryRef = useRef<HTMLDivElement>(null);
     const ringRef = useRef<HTMLDivElement>(null);
@@ -40,11 +42,7 @@ export default function CustomCursor() {
     }, [pathname]);
 
     useEffect(() => {
-        const hasFinePointer =
-            window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-            !("ontouchstart" in window);
-
-        if (!hasFinePointer) return;
+        if (!isFinePointer) return;
 
         const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         let prefersReducedMotion = reducedMotionQuery.matches;
@@ -255,7 +253,10 @@ export default function CustomCursor() {
             reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
             if (rafId) cancelAnimationFrame(rafId);
         };
-    }, []);
+    }, [isFinePointer]);
+
+    // Render zero DOM nodes on mobile and touch devices
+    if (!isFinePointer) return null;
 
     return (
         <div

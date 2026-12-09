@@ -10,6 +10,7 @@ import {
     useSpring,
     useTransform,
 } from "framer-motion";
+import { useFinePointer } from "@/app/lib/useFinePointer";
 import { Project } from "./types";
 import ProjectBrowserMockup from "./ProjectBrowserMockup";
 
@@ -19,14 +20,15 @@ interface ProjectCardProps {
     className?: string;
 }
 
-/** Max mockup tilt in degrees on each axis. */
+/** Max mockup tilt in degrees on each axis (desktop fine-pointer only). */
 const MAX_TILT = 12;
 const SPRING = { stiffness: 190, damping: 20, mass: 0.5 };
 
 export default function ProjectCard({ project, index, className }: ProjectCardProps) {
     const shouldReduceMotion = useReducedMotion();
+    const isFinePointer = useFinePointer();
+    const enable3D = isFinePointer && !shouldReduceMotion;
 
-    // Normalized pointer position inside the card, -0.5 to 0.5
     const pointerX = useMotionValue(0);
     const pointerY = useMotionValue(0);
     const hover = useMotionValue(0);
@@ -35,7 +37,6 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
     const y = useSpring(pointerY, SPRING);
     const lift = useSpring(hover, { stiffness: 140, damping: 20 });
 
-    // Only the browser mockup is 3D: it tilts toward the cursor and lifts off the card
     const rotateY = useTransform(x, [-0.5, 0.5], [-MAX_TILT, MAX_TILT]);
     const rotateX = useTransform(y, [-0.5, 0.5], [MAX_TILT, -MAX_TILT]);
     const shiftX = useTransform(x, [-0.5, 0.5], [-8, 8]);
@@ -47,7 +48,7 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
     const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.22), transparent 55%)`;
 
     const handlePointerMove = (e: PointerEvent<HTMLAnchorElement>) => {
-        if (shouldReduceMotion || e.pointerType !== "mouse") return;
+        if (!enable3D || e.pointerType !== "mouse") return;
         const rect = e.currentTarget.getBoundingClientRect();
         pointerX.set((e.clientX - rect.left) / rect.width - 0.5);
         pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -55,6 +56,7 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
     };
 
     const handlePointerLeave = () => {
+        if (!enable3D) return;
         pointerX.set(0);
         pointerY.set(0);
         hover.set(0);
@@ -65,10 +67,11 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
             href={`/work/${project.id}`}
             data-cursor="VIEW"
             aria-label={`View ${project.title} project details`}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            className={`group block shrink-0 p-6 sm:p-7 md:p-8 text-white transition-all duration-300  hover:shadow-2xl cursor-pointer relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-white/50 ${className ?? "w-[82vw] sm:w-[430px] md:w-[480px] lg:w-[530px]"
-                }`}
+            onPointerMove={enable3D ? handlePointerMove : undefined}
+            onPointerLeave={enable3D ? handlePointerLeave : undefined}
+            className={`group block shrink-0 p-6 sm:p-7 md:p-8 text-white transition-shadow duration-300 md:hover:shadow-2xl cursor-pointer relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-white/50 ${
+                className ?? "w-[82vw] sm:w-[430px] md:w-[480px] lg:w-[530px]"
+            }`}
             style={{ backgroundColor: project.bgColor }}
         >
             {/* Subtle Gradient Accent Overlay for depth */}
@@ -88,41 +91,50 @@ export default function ProjectCard({ project, index, className }: ProjectCardPr
                     </p>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-white/60 px-3.5 py-1 text-[11px] sm:text-xs uppercase tracking-wider text-white font-medium self-start backdrop-blur-xs select-none">
+                <span className="shrink-0 rounded-full border border-white/60 px-3.5 py-1 text-[11px] sm:text-xs uppercase tracking-wider text-white font-medium self-start select-none">
                     {project.category}
                 </span>
             </div>
 
-            {/* Browser Window Mockup Frame: the only 3D element */}
-            <div
-                style={{ perspective: 900 }}
-                className="relative z-10 mt-6 sm:mt-7 md:mt-8"
-            >
-                <motion.div
-                    style={{
-                        rotateX,
-                        rotateY,
-                        x: shiftX,
-                        y: shiftY,
-                        z,
-                        transformStyle: "preserve-3d",
-                    }}
-                    className="relative will-change-transform"
+            {/* Browser Window Mockup Frame: flat 2D on touch devices, 3D tilt on desktop */}
+            {enable3D ? (
+                <div
+                    style={{ perspective: 900 }}
+                    className="relative z-10 mt-6 sm:mt-7 md:mt-8"
                 >
+                    <motion.div
+                        style={{
+                            rotateX,
+                            rotateY,
+                            x: shiftX,
+                            y: shiftY,
+                            z,
+                            transformStyle: "preserve-3d",
+                        }}
+                        className="relative will-change-transform"
+                    >
+                        <ProjectBrowserMockup
+                            image={project.image}
+                            title={project.title}
+                            priority={index === 0}
+                        />
+
+                        <motion.div
+                            aria-hidden="true"
+                            style={{ backgroundImage: glare, opacity: lift }}
+                            className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl"
+                        />
+                    </motion.div>
+                </div>
+            ) : (
+                <div className="relative z-10 mt-6 sm:mt-7 md:mt-8">
                     <ProjectBrowserMockup
                         image={project.image}
                         title={project.title}
-                        priority={index < 2}
+                        priority={false}
                     />
-
-                    {/* Cursor-following glare across the mockup surface */}
-                    <motion.div
-                        aria-hidden="true"
-                        style={{ backgroundImage: glare, opacity: lift }}
-                        className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl"
-                    />
-                </motion.div>
-            </div>
+                </div>
+            )}
         </Link>
     );
 }

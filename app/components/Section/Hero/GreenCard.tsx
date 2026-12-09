@@ -11,21 +11,23 @@ import {
     useTransform,
 } from "framer-motion";
 import { ArrowUpRightIcon } from "@/app/components/Icons";
+import { useFinePointer } from "@/app/lib/useFinePointer";
 import SpotifyCard from "./SpotifyCard";
 
 const PhysicsStickers = dynamic(() => import("./PhysicsStickers"), {
     ssr: false,
 });
 
-/** Max card tilt in degrees on each axis. */
+/** Max card tilt in degrees on each axis (desktop fine-pointer only). */
 const MAX_TILT = 11;
 const SPRING = { stiffness: 170, damping: 20, mass: 0.6 };
 
 export default function GreenCard() {
     const shouldReduceMotion = useReducedMotion();
+    const isFinePointer = useFinePointer();
+    const enable3D = isFinePointer && !shouldReduceMotion;
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Normalized pointer position inside the card, -0.5 (left/top) to 0.5 (right/bottom)
     const pointerX = useMotionValue(0);
     const pointerY = useMotionValue(0);
     const hover = useMotionValue(0);
@@ -34,11 +36,9 @@ export default function GreenCard() {
     const y = useSpring(pointerY, SPRING);
     const glareOpacity = useSpring(hover, { stiffness: 120, damping: 20 });
 
-    // Card tilt: the edge nearest the cursor dips away from the viewer
     const rotateY = useTransform(x, [-0.5, 0.5], [-MAX_TILT, MAX_TILT]);
     const rotateX = useTransform(y, [-0.5, 0.5], [MAX_TILT, -MAX_TILT]);
 
-    // Parallax layers: deeper layers move against the cursor, closer ones with it
     const deepX = useTransform(x, [-0.5, 0.5], [18, -18]);
     const deepY = useTransform(y, [-0.5, 0.5], [12, -12]);
     const midX = useTransform(x, [-0.5, 0.5], [-7, 7]);
@@ -46,15 +46,12 @@ export default function GreenCard() {
     const nearX = useTransform(x, [-0.5, 0.5], [-11, 11]);
     const nearY = useTransform(y, [-0.5, 0.5], [-8, 8]);
 
-    // Specular glare follows the cursor across the surface
     const glareX = useTransform(x, [-0.5, 0.5], [0, 100]);
     const glareY = useTransform(y, [-0.5, 0.5], [0, 100]);
     const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.2), transparent 55%)`;
 
-    // Track the cursor across the whole viewport (not just over the card),
-    // measured from the card's center so it always leans toward where you point.
     useEffect(() => {
-        if (shouldReduceMotion) return;
+        if (!enable3D) return;
 
         const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
@@ -91,7 +88,52 @@ export default function GreenCard() {
             window.removeEventListener("blur", reset);
             document.documentElement.removeEventListener("mouseleave", reset);
         };
-    }, [shouldReduceMotion, pointerX, pointerY, hover]);
+    }, [enable3D, pointerX, pointerY, hover]);
+
+    // Fast flat 2D card on mobile & touch devices (eliminates multi-plane preserve-3d GPU compositing on iOS Safari)
+    if (!enable3D) {
+        return (
+            <motion.div
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                className="relative w-full h-[380px] md:w-[350px] lg:w-[370px] md:h-[460px] p-3.5 rounded-[4px] bg-[#2f5109] dark:bg-[#172806] border border-black/15 dark:border-white/12 shadow-[0_12px_28px_-12px_rgba(28,50,5,0.35)] dark:shadow-[0_16px_32px_-12px_rgba(0,0,0,0.7)] flex flex-col justify-between overflow-hidden"
+            >
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_0%,rgba(255,255,255,0.09)_0%,transparent_68%)]"
+                />
+
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute top-9 -left-2 text-[7.5rem] md:text-[8.5rem] font-bold tracking-tighter leading-none text-white/[0.07]"
+                >
+                    ぴき.
+                </span>
+
+                <div className="relative z-10 flex items-baseline justify-between px-1 pt-0.5 text-white/55 select-none pointer-events-none">
+                    <span className="text-[13px] tracking-normal text-white/75">@FJQQI</span>
+                    <span className="text-[11px] font-medium tracking-wider">序</span>
+                </div>
+
+                <PhysicsStickers floorOffset={114} padding={16} />
+
+                <div className="relative z-10 flex items-stretch gap-2 w-full">
+                    <div className="flex-1 min-w-0">
+                        <SpotifyCard />
+                    </div>
+
+                    <a
+                        href="#projects"
+                        aria-label="Jump to selected work"
+                        className="w-[48px] rounded-[4px] bg-white dark:bg-zinc-900 text-gray-800 dark:text-white border border-black/5 dark:border-white/10 flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition-transform"
+                    >
+                        <ArrowUpRightIcon className="w-[18px] h-[18px] stroke-[2]" />
+                    </a>
+                </div>
+            </motion.div>
+        );
+    }
 
     return (
         <motion.div
@@ -106,19 +148,16 @@ export default function GreenCard() {
             style={{ perspective: 1100 }}
             className="relative w-full h-[380px] md:w-[350px] lg:w-[370px] md:h-[460px]"
         >
-            {/* Tilting 3D body (no overflow clipping here, or the depth layers would flatten) */}
             <motion.div
                 style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
                 className="relative w-full h-full p-3.5 rounded-[4px] bg-[#2f5109] dark:bg-[#172806] border border-black/15 dark:border-white/12 shadow-[0_26px_50px_-18px_rgba(28,50,5,0.5)] dark:shadow-[0_30px_56px_-16px_rgba(0,0,0,0.8)] flex flex-col justify-between will-change-transform"
             >
-                {/* Back surface: clipped to the card, holds the deepest layers */}
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 overflow-hidden rounded-[4px]"
                 >
                     <div className="absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_0%,rgba(255,255,255,0.09)_0%,transparent_68%)]" />
 
-                    {/* Brand watermark: deepest layer, drifts against the cursor */}
                     <motion.span
                         style={{ x: deepX, y: deepY }}
                         className="select-none absolute top-9 -left-2 text-[7.5rem] md:text-[8.5rem] font-bold tracking-tighter leading-none text-white/[0.07]"
@@ -126,14 +165,12 @@ export default function GreenCard() {
                         ぴき.
                     </motion.span>
 
-                    {/* Cursor-following glare */}
                     <motion.div
                         style={{ backgroundImage: glare, opacity: glareOpacity }}
                         className="absolute inset-0"
                     />
                 </div>
 
-                {/* Caption floats slightly above the surface */}
                 <motion.div
                     style={{ x: midX, y: midY, z: 18 }}
                     className="relative flex items-baseline justify-between px-1 pt-0.5 text-white/55 select-none pointer-events-none"
@@ -142,7 +179,6 @@ export default function GreenCard() {
                     <span className="text-[11px] font-medium tracking-wider">序</span>
                 </motion.div>
 
-                {/* Stickers pop out in depth (no x/y offset, so dragging stays under the cursor) */}
                 <div
                     className="absolute inset-0"
                     style={{ transform: "translateZ(34px)" }}
@@ -150,7 +186,6 @@ export default function GreenCard() {
                     <PhysicsStickers floorOffset={114} padding={16} />
                 </div>
 
-                {/* Dock is the closest layer */}
                 <motion.div
                     style={{ x: nearX, y: nearY, z: 46 }}
                     className="relative flex items-stretch gap-2 w-full"

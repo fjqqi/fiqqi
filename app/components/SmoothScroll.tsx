@@ -1,28 +1,16 @@
 "use client";
 
 import { ReactLenis, useLenis } from "lenis/react";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useFinePointer } from "@/app/lib/useFinePointer";
 
-gsap.registerPlugin(ScrollTrigger);
-
-function subscribePointer(callback: () => void) {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    mq.addEventListener("change", callback);
-    return () => mq.removeEventListener("change", callback);
-}
-
-function getDesktopSnapshot(): boolean {
-    return (
-        window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-        !("ontouchstart" in window)
-    );
-}
-
-function getDesktopServerSnapshot(): boolean {
-    return false;
+if (typeof window !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+    // Prevent iOS Safari expanding/collapsing URL bar from triggering expensive ScrollTrigger reflows mid-scroll
+    ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 function LenisScrollTriggerSync() {
@@ -52,13 +40,9 @@ export default function SmoothScroll({
 }: {
     children: ReactNode;
 }) {
-    const isDesktop = useSyncExternalStore(
-        subscribePointer,
-        getDesktopSnapshot,
-        getDesktopServerSnapshot
-    );
+    const isDesktop = useFinePointer();
 
-    // On mobile and touch devices, never mount Lenis. Native OS momentum scroll is 100% unblocked and buttery smooth.
+    // On mobile and touch devices, never mount Lenis. Native OS momentum scroll is 100% unblocked.
     if (!isDesktop) {
         return <>{children}</>;
     }

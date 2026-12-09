@@ -21,8 +21,9 @@ const inter = Inter({
 const inriaSerif = Inria_Serif({
   variable: "--font-inria-serif",
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  style: ["normal", "italic"],
+  weight: ["400"],
+  style: ["italic"],
+  display: "swap",
 });
 
 const unifraktur = UnifrakturMaguntia({
@@ -30,6 +31,7 @@ const unifraktur = UnifrakturMaguntia({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 const satisfy = Satisfy({
@@ -37,6 +39,7 @@ const satisfy = Satisfy({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 const pixelify = Pixelify_Sans({
@@ -44,6 +47,7 @@ const pixelify = Pixelify_Sans({
   subsets: ["latin"],
   weight: ["700"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
